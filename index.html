@@ -16,7 +16,6 @@
       --accent: #22c55e;
       --accent-dim: rgba(34, 197, 94, 0.15);
       --border: #262b36;
-      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -106,8 +105,9 @@
 
     .slot {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 10px;
       padding: 12px 14px;
       border-radius: 12px;
       background: #12151b;
@@ -121,13 +121,17 @@
 
     .slot-left {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
+      flex: 1;
+      min-width: 0;
     }
 
     .check {
       width: 24px;
       height: 24px;
+      flex-shrink: 0;
+      margin-top: 1px;
       border-radius: 50%;
       border: 2px solid var(--muted);
       display: grid;
@@ -152,13 +156,42 @@
       color: var(--muted);
     }
 
-    .remove-btn {
+    .slot-note {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 1.1rem;
-      padding: 4px 8px;
+      font-size: 0.95rem;
+      padding: 4px 6px;
       cursor: pointer;
+    }
+
+    .note-input,
+    input[type="date"] {
+      width: 100%;
+      background: #12151b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .note-input {
+      margin-bottom: 10px;
     }
 
     .btn-primary {
@@ -183,14 +216,8 @@
       margin-top: 10px;
     }
 
-    input[type="date"] {
+    .backfill-row input[type="date"] {
       flex: 1;
-      background: #12151b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.9rem;
     }
 
     .btn-secondary {
@@ -202,6 +229,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .section-title {
@@ -231,13 +259,18 @@
       justify-content: space-between;
       font-weight: 600;
       font-size: 0.92rem;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .history-dates {
+    .history-item {
       color: var(--muted);
-      font-size: 0.82rem;
-      line-height: 1.4;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+
+    .history-note {
+      color: var(--text);
     }
 
     .empty {
@@ -264,6 +297,13 @@
 
     <div class="slots" id="slotsList"></div>
 
+    <input
+      type="text"
+      class="note-input"
+      id="noteInput"
+      maxlength="160"
+      placeholder="Optional note (e.g., Upper body, 3-mile run)"
+    />
     <button class="btn-primary" id="logTodayBtn">+ Log Workout Today</button>
 
     <div class="backfill-row">
@@ -284,7 +324,6 @@
     const STORAGE_KEY = 'workout_checklist_v1';
     const GOAL = 3;
 
-    // Get local YYYY-MM-DD string
     function toLocalISO(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -292,7 +331,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Get the Sunday start date (YYYY-MM-DD) for any Date
     function getSundayOfWeek(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       d.setDate(d.getDate() - d.getDay());
@@ -313,13 +351,45 @@
       return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
     }
 
+    function normalizeEntry(entry) {
+      if (typeof entry === 'string') return { date: entry, note: '' };
+      return { date: entry.date, note: entry.note || '' };
+    }
+
+    function sortLogs(logs) {
+      return [...logs].map(normalizeEntry).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function csvCell(value) {
+      const str = String(value ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (!raw) {
+        return {
+          currentWeekStart: getSundayOfWeek(new Date()),
+          currentLogs: [],
+          history: []
+        };
+      }
+      const parsed = JSON.parse(raw);
       return {
-        currentWeekStart: getSundayOfWeek(new Date()),
-        currentLogs: [], // array of YYYY-MM-DD strings
-        history: []      // array of { weekStart, logs: [] }
+        currentWeekStart: parsed.currentWeekStart || getSundayOfWeek(new Date()),
+        currentLogs: sortLogs(parsed.currentLogs || []),
+        history: (parsed.history || []).map(w => ({
+          weekStart: w.weekStart,
+          logs: sortLogs(w.logs || [])
+        }))
       };
     }
 
@@ -327,14 +397,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Automatically roll over on Sunday
     function checkSundayReset(state) {
       const actualWeekStart = getSundayOfWeek(new Date());
       if (state.currentWeekStart !== actualWeekStart) {
         if (state.currentLogs.length > 0) {
           state.history.unshift({
             weekStart: state.currentWeekStart,
-            logs: [...state.currentLogs].sort()
+            logs: sortLogs(state.currentLogs)
           });
         }
         state.currentWeekStart = actualWeekStart;
@@ -344,30 +413,42 @@
       return state;
     }
 
-    function addLog(dateIso) {
-      let state = checkSundayReset(loadState());
-      const weekStart = getSundayOfWeek(new Date(dateIso + 'T00:00:00'));
+    function addLog(dateIso, noteText) {
+      const state = checkSundayReset(loadState());
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const weekStart = getSundayOfWeek(new Date(y, m - 1, d));
+      const entry = { date: dateIso, note: noteText.trim() };
 
       if (weekStart === state.currentWeekStart) {
-        state.currentLogs.push(dateIso);
-        state.currentLogs.sort();
+        state.currentLogs.push(entry);
+        state.currentLogs = sortLogs(state.currentLogs);
       } else {
-        // Place backfilled date into the matching historical week
         let bucket = state.history.find(h => h.weekStart === weekStart);
         if (!bucket) {
           bucket = { weekStart, logs: [] };
           state.history.push(bucket);
           state.history.sort((a, b) => b.weekStart.localeCompare(a.weekStart));
         }
-        bucket.logs.push(dateIso);
-        bucket.logs.sort();
+        bucket.logs.push(entry);
+        bucket.logs = sortLogs(bucket.logs);
       }
       saveState(state);
       render();
     }
 
+    function editCurrentNote(index) {
+      const state = checkSundayReset(loadState());
+      const entry = state.currentLogs[index];
+      if (!entry) return;
+      const updated = prompt('Edit workout note:', entry.note || '');
+      if (updated === null) return;
+      entry.note = updated.trim();
+      saveState(state);
+      render();
+    }
+
     function removeCurrentLog(index) {
-      let state = checkSundayReset(loadState());
+      const state = checkSundayReset(loadState());
       state.currentLogs.splice(index, 1);
       saveState(state);
       render();
@@ -375,13 +456,13 @@
 
     function exportCSV() {
       const state = checkSundayReset(loadState());
-      const rows = [['Week Starting (Sunday)', 'Workout Date']];
-      state.currentLogs.forEach(d => rows.push([state.currentWeekStart, d]));
+      const rows = [['Week Starting (Sunday)', 'Workout Date', 'Notes']];
+      state.currentLogs.forEach(item => rows.push([state.currentWeekStart, item.date, item.note]));
       state.history.forEach(w => {
-        w.logs.forEach(d => rows.push([w.weekStart, d]));
+        w.logs.forEach(item => rows.push([w.weekStart, item.date, item.note]));
       });
 
-      const csv = rows.map(r => r.join(',')).join('\n');
+      const csv = rows.map(r => r.map(csvCell).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -411,14 +492,13 @@
         badge.classList.remove('hit');
       }
 
-      // Render at least 3 slots, plus any extra workouts logged this week
       const totalSlots = Math.max(GOAL, count);
       const slotsList = document.getElementById('slotsList');
       slotsList.innerHTML = '';
 
       for (let i = 0; i < totalSlots; i++) {
-        const logDate = state.currentLogs[i];
-        const isDone = Boolean(logDate);
+        const item = state.currentLogs[i];
+        const isDone = Boolean(item);
         const label = i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`;
 
         const row = document.createElement('div');
@@ -428,54 +508,70 @@
             <div class="check">${isDone ? '✓' : ''}</div>
             <div>
               <div class="slot-title">${label}</div>
-              <div class="slot-date">${isDone ? formatShortDate(logDate) : 'Not logged yet'}</div>
+              <div class="slot-date">${isDone ? formatShortDate(item.date) : 'Not logged yet'}</div>
+              ${isDone && item.note ? `<div class="slot-note">${escapeHTML(item.note)}</div>` : ''}
             </div>
           </div>
-          ${isDone ? `<button class="remove-btn" aria-label="Remove" data-idx="${i}">×</button>` : ''}
+          ${isDone ? `
+            <div class="slot-actions">
+              <button class="icon-btn edit-btn" aria-label="Edit note" data-idx="${i}">✎</button>
+              <button class="icon-btn remove-btn" aria-label="Remove" data-idx="${i}">×</button>
+            </div>
+          ` : ''}
         `;
         slotsList.appendChild(row);
       }
 
+      slotsList.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => editCurrentNote(Number(e.currentTarget.dataset.idx)));
+      });
       slotsList.querySelectorAll('.remove-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => removeCurrentLog(Number(e.target.dataset.idx)));
+        btn.addEventListener('click', (e) => removeCurrentLog(Number(e.currentTarget.dataset.idx)));
       });
 
-      // Render past weeks history
       const historyList = document.getElementById('historyList');
       if (state.history.length === 0) {
         historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Sunday.</div>';
       } else {
         historyList.innerHTML = state.history.map(week => {
           const hit = week.logs.length >= GOAL ? '✅' : '•';
-          const datesStr = week.logs.map(formatShortDate).join('<br>');
+          const itemsStr = week.logs.map(item => {
+            const notePart = item.note ? ` — <span class="history-note">${escapeHTML(item.note)}</span>` : '';
+            return `<div class="history-item">${formatShortDate(item.date)}${notePart}</div>`;
+          }).join('');
           return `
             <div class="history-week">
               <div class="history-top">
                 <span>${formatWeekLabel(week.weekStart)}</span>
                 <span>${hit} ${week.logs.length} workout${week.logs.length === 1 ? '' : 's'}</span>
               </div>
-              <div class="history-dates">${datesStr}</div>
+              ${itemsStr}
             </div>
           `;
         }).join('');
       }
     }
 
+    function submitLog(dateIso) {
+      const noteEl = document.getElementById('noteInput');
+      addLog(dateIso, noteEl.value);
+      noteEl.value = '';
+    }
+
     document.getElementById('logTodayBtn').addEventListener('click', () => {
-      addLog(toLocalISO(new Date()));
+      submitLog(toLocalISO(new Date()));
     });
 
     document.getElementById('logCustomBtn').addEventListener('click', () => {
       const val = document.getElementById('customDate').value;
       if (val) {
-        addLog(val);
+        submitLog(val);
         document.getElementById('customDate').value = '';
       }
     });
 
     document.getElementById('exportBtn').addEventListener('click', exportCSV);
 
-    // Default backfill input to yesterday
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     document.getElementById('customDate').value = toLocalISO(yesterday);
@@ -484,4 +580,3 @@
   </script>
 </body>
 </html>
-
