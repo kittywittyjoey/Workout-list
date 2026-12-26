@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="apple-touch-icon"
-    href="IMG_3391.jpeg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Workouts" />
-  <title>Workout Checklist</title>
+  <link rel="apple-touch-icon" href="IMG_3391.jpeg" />
+  <title>Workout & Creatine Checklist</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -18,6 +17,8 @@
       --accent: #22c55e;
       --accent-dim: rgba(34, 197, 94, 0.15);
       --border: #262b36;
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.15);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -56,6 +57,71 @@
       margin-bottom: 16px;
     }
 
+    /* Creatine Tracker */
+    .creatine-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .creatine-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .creatine-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .creatine-badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .creatine-badge.taken {
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    .creatine-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-btn.active-yes {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .choice-btn.active-no {
+      background: var(--border);
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* Workout Progress */
     .progress-header {
       display: flex;
       justify-content: space-between;
@@ -158,10 +224,26 @@
       color: var(--muted);
     }
 
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2);
+      color: #bbf7d0;
+    }
+
     .slot-note {
       margin-top: 4px;
-      font-size: 0.85rem;
-      color: var(--text);
+      font-size: 0.82rem;
+      color: var(--muted);
       word-break: break-word;
     }
 
@@ -169,6 +251,7 @@
       display: flex;
       align-items: center;
       gap: 2px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -180,7 +263,50 @@
       cursor: pointer;
     }
 
-    .note-input,
+    /* Category Picker */
+    .picker-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .category-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .inline-edit-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .inline-edit-cats .cat-btn {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
     input[type="date"] {
       width: 100%;
       background: #12151b;
@@ -188,12 +314,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 11px 12px;
-      font-size: 0.92rem;
+      font-size: 16px;
       font-family: inherit;
-    }
-
-    .note-input {
-      margin-bottom: 10px;
     }
 
     .btn-primary {
@@ -271,8 +393,9 @@
       margin-top: 3px;
     }
 
-    .history-note {
+    .history-cats {
       color: var(--text);
+      font-weight: 500;
     }
 
     .empty {
@@ -291,6 +414,20 @@
   </header>
 
   <section class="card">
+    <div class="creatine-header">
+      <div>
+        <div class="creatine-title">Have you had your creatine today?</div>
+        <div class="creatine-date" id="creatineDateLabel"></div>
+      </div>
+      <span class="creatine-badge" id="creatineStreak">0-day streak</span>
+    </div>
+    <div class="creatine-buttons">
+      <button class="choice-btn" id="creatineYesBtn">Yes, took it</button>
+      <button class="choice-btn" id="creatineNoBtn">Not yet</button>
+    </div>
+  </section>
+
+  <section class="card">
     <div class="progress-header">
       <div><span class="count" id="countText">0</span> <span class="subtitle">/ 3 minimum</span></div>
       <span class="goal-badge" id="goalBadge">Keep going</span>
@@ -299,13 +436,9 @@
 
     <div class="slots" id="slotsList"></div>
 
-    <input
-      type="text"
-      class="note-input"
-      id="noteInput"
-      maxlength="160"
-      placeholder="Optional note (e.g., Upper body, 3-mile run)"
-    />
+    <div class="picker-label">Muscle groups (optional, tap any):</div>
+    <div class="category-picker" id="categoryPicker"></div>
+
     <button class="btn-primary" id="logTodayBtn">+ Log Workout Today</button>
 
     <div class="backfill-row">
@@ -325,6 +458,10 @@
   <script>
     const STORAGE_KEY = 'workout_checklist_v1';
     const GOAL = 3;
+    const CATEGORIES = ['Chest', 'Back', 'Legs', 'Bicep', 'Tricep'];
+
+    let selectedCategories = new Set();
+    let editingIndex = null;
 
     function toLocalISO(date) {
       const y = date.getFullYear();
@@ -354,8 +491,12 @@
     }
 
     function normalizeEntry(entry) {
-      if (typeof entry === 'string') return { date: entry, note: '' };
-      return { date: entry.date, note: entry.note || '' };
+      if (typeof entry === 'string') return { date: entry, categories: [], note: '' };
+      return {
+        date: entry.date,
+        categories: Array.isArray(entry.categories) ? entry.categories : [],
+        note: entry.note || ''
+      };
     }
 
     function sortLogs(logs) {
@@ -381,7 +522,8 @@
         return {
           currentWeekStart: getSundayOfWeek(new Date()),
           currentLogs: [],
-          history: []
+          history: [],
+          creatineLogs: []
         };
       }
       const parsed = JSON.parse(raw);
@@ -391,7 +533,8 @@
         history: (parsed.history || []).map(w => ({
           weekStart: w.weekStart,
           logs: sortLogs(w.logs || [])
-        }))
+        })),
+        creatineLogs: Array.isArray(parsed.creatineLogs) ? [...new Set(parsed.creatineLogs)].sort() : []
       };
     }
 
@@ -415,11 +558,44 @@
       return state;
     }
 
-    function addLog(dateIso, noteText) {
+    function getCreatineStreak(creatineLogs) {
+      const set = new Set(creatineLogs);
+      const cursor = new Date();
+      const todayIso = toLocalISO(cursor);
+      if (!set.has(todayIso)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      let streak = 0;
+      while (set.has(toLocalISO(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function setCreatineToday(tookIt) {
+      const state = checkSundayReset(loadState());
+      const todayIso = toLocalISO(new Date());
+      const set = new Set(state.creatineLogs);
+      if (tookIt) {
+        set.add(todayIso);
+      } else {
+        set.delete(todayIso);
+      }
+      state.creatineLogs = [...set].sort();
+      saveState(state);
+      render();
+    }
+
+    function addLog(dateIso, cats) {
       const state = checkSundayReset(loadState());
       const [y, m, d] = dateIso.split('-').map(Number);
       const weekStart = getSundayOfWeek(new Date(y, m - 1, d));
-      const entry = { date: dateIso, note: noteText.trim() };
+      const entry = {
+        date: dateIso,
+        categories: CATEGORIES.filter(c => cats.includes(c)),
+        note: ''
+      };
 
       if (weekStart === state.currentWeekStart) {
         state.currentLogs.push(entry);
@@ -438,13 +614,14 @@
       render();
     }
 
-    function editCurrentNote(index) {
+    function toggleCategoryOnLog(index, cat) {
       const state = checkSundayReset(loadState());
       const entry = state.currentLogs[index];
       if (!entry) return;
-      const updated = prompt('Edit workout note:', entry.note || '');
-      if (updated === null) return;
-      entry.note = updated.trim();
+      const set = new Set(entry.categories || []);
+      if (set.has(cat)) set.delete(cat);
+      else set.add(cat);
+      entry.categories = CATEGORIES.filter(c => set.has(c));
       saveState(state);
       render();
     }
@@ -452,32 +629,68 @@
     function removeCurrentLog(index) {
       const state = checkSundayReset(loadState());
       state.currentLogs.splice(index, 1);
+      if (editingIndex === index) editingIndex = null;
       saveState(state);
       render();
     }
 
     function exportCSV() {
       const state = checkSundayReset(loadState());
-      const rows = [['Week Starting (Sunday)', 'Workout Date', 'Notes']];
-      state.currentLogs.forEach(item => rows.push([state.currentWeekStart, item.date, item.note]));
+      const rows = [['Type', 'Week Starting (Sunday)', 'Date', 'Categories', 'Notes']];
+      state.currentLogs.forEach(item =>
+        rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), item.note])
+      );
       state.history.forEach(w => {
-        w.logs.forEach(item => rows.push([w.weekStart, item.date, item.note]));
+        w.logs.forEach(item =>
+          rows.push(['Workout', w.weekStart, item.date, item.categories.join(' / '), item.note])
+        );
       });
+      state.creatineLogs.forEach(d => rows.push(['Creatine', '', d, '', 'Taken']));
 
       const csv = rows.map(r => r.map(csvCell).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `workout-log-${toLocalISO(new Date())}.csv`;
+      a.download = `workout-creatine-log-${toLocalISO(new Date())}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
+    function renderCategoryPicker() {
+      const picker = document.getElementById('categoryPicker');
+      picker.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-btn ${selectedCategories.has(cat) ? 'selected' : ''}" data-cat="${cat}">
+          ${cat}
+        </button>
+      `).join('');
+
+      picker.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          if (selectedCategories.has(cat)) selectedCategories.delete(cat);
+          else selectedCategories.add(cat);
+          renderCategoryPicker();
+        });
+      });
+    }
+
     function render() {
       const state = checkSundayReset(loadState());
-      const count = state.currentLogs.length;
+      const todayIso = toLocalISO(new Date());
 
+      // Creatine section
+      document.getElementById('creatineDateLabel').textContent = formatShortDate(todayIso);
+      const tookToday = state.creatineLogs.includes(todayIso);
+      const streak = getCreatineStreak(state.creatineLogs);
+      const streakEl = document.getElementById('creatineStreak');
+      streakEl.textContent = `${streak}-day streak`;
+      streakEl.classList.toggle('taken', tookToday);
+      document.getElementById('creatineYesBtn').classList.toggle('active-yes', tookToday);
+      document.getElementById('creatineNoBtn').classList.toggle('active-no', !tookToday);
+
+      // Workout section
+      const count = state.currentLogs.length;
       document.getElementById('weekLabel').textContent = `Week of ${formatWeekLabel(state.currentWeekStart)} · Resets Sunday`;
       document.getElementById('countText').textContent = count;
 
@@ -502,21 +715,38 @@
         const item = state.currentLogs[i];
         const isDone = Boolean(item);
         const label = i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`;
+        const isEditing = isDone && editingIndex === i;
+
+        const tagsHtml = isDone && !isEditing && item.categories.length > 0
+          ? `<div class="tag-row">${item.categories.map(c => `<span class="tag">${escapeHTML(c)}</span>`).join('')}</div>`
+          : '';
+
+        const editHtml = isEditing
+          ? `<div class="inline-edit-cats">
+               ${CATEGORIES.map(c => `
+                 <button type="button" class="cat-btn ${item.categories.includes(c) ? 'selected' : ''}" data-idx="${i}" data-cat="${c}">
+                   ${c}
+                 </button>
+               `).join('')}
+             </div>`
+          : '';
 
         const row = document.createElement('div');
         row.className = `slot ${isDone ? 'done' : ''}`;
         row.innerHTML = `
           <div class="slot-left">
             <div class="check">${isDone ? '✓' : ''}</div>
-            <div>
+            <div style="flex:1; min-width:0;">
               <div class="slot-title">${label}</div>
               <div class="slot-date">${isDone ? formatShortDate(item.date) : 'Not logged yet'}</div>
+              ${tagsHtml}
               ${isDone && item.note ? `<div class="slot-note">${escapeHTML(item.note)}</div>` : ''}
+              ${editHtml}
             </div>
           </div>
           ${isDone ? `
             <div class="slot-actions">
-              <button class="icon-btn edit-btn" aria-label="Edit note" data-idx="${i}">✎</button>
+              <button class="icon-btn edit-btn" aria-label="Edit categories" data-idx="${i}">${isEditing ? 'Done' : '✎'}</button>
               <button class="icon-btn remove-btn" aria-label="Remove" data-idx="${i}">×</button>
             </div>
           ` : ''}
@@ -524,13 +754,25 @@
         slotsList.appendChild(row);
       }
 
+      slotsList.querySelectorAll('.inline-edit-cats .cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleCategoryOnLog(Number(btn.dataset.idx), btn.dataset.cat);
+        });
+      });
       slotsList.querySelectorAll('.edit-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => editCurrentNote(Number(e.currentTarget.dataset.idx)));
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          editingIndex = editingIndex === idx ? null : idx;
+          render();
+        });
       });
       slotsList.querySelectorAll('.remove-btn').forEach(btn => {
         btn.addEventListener('click', (e) => removeCurrentLog(Number(e.currentTarget.dataset.idx)));
       });
 
+      renderCategoryPicker();
+
+      // History section
       const historyList = document.getElementById('historyList');
       if (state.history.length === 0) {
         historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Sunday.</div>';
@@ -538,8 +780,11 @@
         historyList.innerHTML = state.history.map(week => {
           const hit = week.logs.length >= GOAL ? '✅' : '•';
           const itemsStr = week.logs.map(item => {
-            const notePart = item.note ? ` — <span class="history-note">${escapeHTML(item.note)}</span>` : '';
-            return `<div class="history-item">${formatShortDate(item.date)}${notePart}</div>`;
+            const parts = [];
+            if (item.categories.length > 0) parts.push(`<span class="history-cats">${escapeHTML(item.categories.join(', '))}</span>`);
+            if (item.note) parts.push(escapeHTML(item.note));
+            const detail = parts.length > 0 ? ` — ${parts.join(' · ')}` : '';
+            return `<div class="history-item">${formatShortDate(item.date)}${detail}</div>`;
           }).join('');
           return `
             <div class="history-week">
@@ -555,10 +800,13 @@
     }
 
     function submitLog(dateIso) {
-      const noteEl = document.getElementById('noteInput');
-      addLog(dateIso, noteEl.value);
-      noteEl.value = '';
+      addLog(dateIso, [...selectedCategories]);
+      selectedCategories.clear();
+      renderCategoryPicker();
     }
+
+    document.getElementById('creatineYesBtn').addEventListener('click', () => setCreatineToday(true));
+    document.getElementById('creatineNoBtn').addEventListener('click', () => setCreatineToday(false));
 
     document.getElementById('logTodayBtn').addEventListener('click', () => {
       submitLog(toLocalISO(new Date()));
