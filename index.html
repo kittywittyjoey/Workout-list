@@ -387,10 +387,19 @@
     }
 
     .history-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
       color: var(--muted);
       font-size: 0.84rem;
       line-height: 1.45;
-      margin-top: 3px;
+      margin-top: 4px;
+    }
+
+    .history-item-text {
+      flex: 1;
+      min-width: 0;
     }
 
     .history-cats {
@@ -470,10 +479,18 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getSundayOfWeek(date) {
+    function getMondayOfWeek(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      d.setDate(d.getDate() - d.getDay());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon, ...
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
       return toLocalISO(d);
+    }
+
+    function normalizeWeekStartToMonday(iso) {
+      if (!iso) return getMondayOfWeek(new Date());
+      const [y, m, d] = iso.split('-').map(Number);
+      return getMondayOfWeek(new Date(y, m - 1, d));
     }
 
     function formatShortDate(iso) {
@@ -482,8 +499,8 @@
       return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function formatWeekLabel(sundayIso) {
-      const [y, m, d] = sundayIso.split('-').map(Number);
+    function formatWeekLabel(mondayIso) {
+      const [y, m, d] = mondayIso.split('-').map(Number);
       const start = new Date(y, m - 1, d);
       const end = new Date(y, m - 1, d + 6);
       const opts = { month: 'short', day: 'numeric' };
@@ -520,7 +537,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         return {
-          currentWeekStart: getSundayOfWeek(new Date()),
+          currentWeekStart: getMondayOfWeek(new Date()),
           currentLogs: [],
           history: [],
           creatineLogs: []
@@ -528,10 +545,10 @@
       }
       const parsed = JSON.parse(raw);
       return {
-        currentWeekStart: parsed.currentWeekStart || getSundayOfWeek(new Date()),
+        currentWeekStart: normalizeWeekStartToMonday(parsed.currentWeekStart),
         currentLogs: sortLogs(parsed.currentLogs || []),
         history: (parsed.history || []).map(w => ({
-          weekStart: w.weekStart,
+          weekStart: normalizeWeekStartToMonday(w.weekStart),
           logs: sortLogs(w.logs || [])
         })),
         creatineLogs: Array.isArray(parsed.creatineLogs) ? [...new Set(parsed.creatineLogs)].sort() : []
@@ -542,8 +559,8 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function checkSundayReset(state) {
-      const actualWeekStart = getSundayOfWeek(new Date());
+    function checkMondayReset(state) {
+      const actualWeekStart = getMondayOfWeek(new Date());
       if (state.currentWeekStart !== actualWeekStart) {
         if (state.currentLogs.length > 0) {
           state.history.unshift({
@@ -574,7 +591,7 @@
     }
 
     function setCreatineToday(tookIt) {
-      const state = checkSundayReset(loadState());
+      const state = checkMondayReset(loadState());
       const todayIso = toLocalISO(new Date());
       const set = new Set(state.creatineLogs);
       if (tookIt) {
@@ -588,9 +605,9 @@
     }
 
     function addLog(dateIso, cats) {
-      const state = checkSundayReset(loadState());
+      const state = checkMondayReset(loadState());
       const [y, m, d] = dateIso.split('-').map(Number);
-      const weekStart = getSundayOfWeek(new Date(y, m - 1, d));
+      const weekStart = getMondayOfWeek(new Date(y, m - 1, d));
       const entry = {
         date: dateIso,
         categories: CATEGORIES.filter(c => cats.includes(c)),
@@ -615,7 +632,7 @@
     }
 
     function toggleCategoryOnLog(index, cat) {
-      const state = checkSundayReset(loadState());
+      const state = checkMondayReset(loadState());
       const entry = state.currentLogs[index];
       if (!entry) return;
       const set = new Set(entry.categories || []);
@@ -627,16 +644,31 @@
     }
 
     function removeCurrentLog(index) {
-      const state = checkSundayReset(loadState());
+      const state = checkMondayReset(loadState());
       state.currentLogs.splice(index, 1);
       if (editingIndex === index) editingIndex = null;
       saveState(state);
       render();
     }
 
+    function removeHistoryLog(weekIdx, logIdx) {
+      const state = checkMondayReset(loadState());
+      const week = state.history[weekIdx];
+      if (!week || !week.logs[logIdx]) return;
+      const item = week.logs[logIdx];
+      if (!confirm(`Remove workout from ${formatShortDate(item.date)}?`)) return;
+
+      week.logs.splice(logIdx, 1);
+      if (week.logs.length === 0) {
+        state.history.splice(weekIdx, 1);
+      }
+      saveState(state);
+      render();
+    }
+
     function exportCSV() {
-      const state = checkSundayReset(loadState());
-      const rows = [['Type', 'Week Starting (Sunday)', 'Date', 'Categories', 'Notes']];
+      const state = checkMondayReset(loadState());
+      const rows = [['Type', 'Week Starting (Monday)', 'Date', 'Categories', 'Notes']];
       state.currentLogs.forEach(item =>
         rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), item.note])
       );
@@ -676,7 +708,7 @@
     }
 
     function render() {
-      const state = checkSundayReset(loadState());
+      const state = checkMondayReset(loadState());
       const todayIso = toLocalISO(new Date());
 
       // Creatine section
@@ -691,7 +723,7 @@
 
       // Workout section
       const count = state.currentLogs.length;
-      document.getElementById('weekLabel').textContent = `Week of ${formatWeekLabel(state.currentWeekStart)} · Resets Sunday`;
+      document.getElementById('weekLabel').textContent = `Week of ${formatWeekLabel(state.currentWeekStart)} · Resets Monday`;
       document.getElementById('countText').textContent = count;
 
       const pct = Math.min((count / GOAL) * 100, 100);
@@ -775,16 +807,21 @@
       // History section
       const historyList = document.getElementById('historyList');
       if (state.history.length === 0) {
-        historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Sunday.</div>';
+        historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Monday.</div>';
       } else {
-        historyList.innerHTML = state.history.map(week => {
+        historyList.innerHTML = state.history.map((week, weekIdx) => {
           const hit = week.logs.length >= GOAL ? '✅' : '•';
-          const itemsStr = week.logs.map(item => {
+          const itemsStr = week.logs.map((item, logIdx) => {
             const parts = [];
             if (item.categories.length > 0) parts.push(`<span class="history-cats">${escapeHTML(item.categories.join(', '))}</span>`);
             if (item.note) parts.push(escapeHTML(item.note));
             const detail = parts.length > 0 ? ` — ${parts.join(' · ')}` : '';
-            return `<div class="history-item">${formatShortDate(item.date)}${detail}</div>`;
+            return `
+              <div class="history-item">
+                <div class="history-item-text">${formatShortDate(item.date)}${detail}</div>
+                <button type="button" class="icon-btn remove-history-btn" aria-label="Remove past workout" data-week="${weekIdx}" data-log="${logIdx}">×</button>
+              </div>
+            `;
           }).join('');
           return `
             <div class="history-week">
@@ -796,6 +833,12 @@
             </div>
           `;
         }).join('');
+
+        historyList.querySelectorAll('.remove-history-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            removeHistoryLog(Number(btn.dataset.week), Number(btn.dataset.log));
+          });
+        });
       }
     }
 
