@@ -530,7 +530,7 @@
     <div class="sat-box">
       <div class="sat-top">
         <span>Est. muscle saturation</span>
-        <span class="sat-pct" id="satPctText">70%</span>
+        <span class="sat-pct" id="satPctText">0%</span>
       </div>
       <div class="sat-bar-bg"><div class="sat-bar-fill" id="satBarFill"></div></div>
       <div class="sat-meta" id="satMetaText">Not logged today · 3–5g/d maintenance or ~20g/d loading</div>
@@ -734,24 +734,25 @@
       return streak;
     }
 
-    // Visual saturation estimate (0–100%): baseline ~70%, ~1.5%/day washout, diminishing uptake
+    // Supplemental creatine saturation estimate (0–100%, no food baseline)
     function computeSaturation(creatineLogs, targetIso) {
       const sorted = normalizeCreatineLogs(creatineLogs);
-      if (sorted.length === 0) return { pct: 70 };
+      if (sorted.length === 0) return { pct: 0 };
       const map = new Map(sorted.map(x => [x.date, x.grams]));
       const start = parseISO(sorted[0].date);
       const end = parseISO(targetIso);
-      if (end < start) return { pct: 70 };
+      if (end < start) return { pct: 0 };
 
-      let pool = 70;
+      let pool = 0;
       const cursor = new Date(start);
       while (cursor <= end) {
         const iso = toLocalISO(cursor);
-        pool = Math.max(55, pool - (pool - 55) * 0.015);
+        // Daily washout (~2.5%/day) toward 0%
+        pool = Math.max(0, pool * 0.975);
         const grams = map.get(iso) || 0;
         if (grams > 0) {
           const headroom = 100 - pool;
-          const uptakeRate = Math.min(0.24, 0.045 * Math.sqrt(grams / 5));
+          const uptakeRate = Math.min(0.28, 0.08 * Math.sqrt(grams / 5));
           pool = Math.min(100, pool + headroom * uptakeRate);
         }
         cursor.setDate(cursor.getDate() + 1);
