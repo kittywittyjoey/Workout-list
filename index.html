@@ -901,7 +901,7 @@
       }
 
       document.getElementById('satMetaText').textContent =
-        `${tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today'};
+        `${tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today';
       document.getElementById('creatineYesBtn').textContent = tookToday ? `Update (${doseInput.value}g)` : '+ Log Dose Today';
       document.getElementById('creatineYesBtn').classList.toggle('active-yes', tookToday);
       document.getElementById('creatineNoBtn').classList.toggle('active-no', !tookToday);
