@@ -63,7 +63,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .creatine-title {
@@ -90,6 +90,126 @@
     .creatine-badge.taken {
       background: var(--blue-dim);
       color: var(--blue);
+    }
+
+    .sat-box {
+      background: #12151b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+    }
+
+    .sat-pct {
+      font-weight: 800;
+      color: var(--blue);
+      font-size: 1rem;
+    }
+
+    .sat-bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .sat-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .sat-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .protocol-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proto-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .proto-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-dim);
+      color: var(--text);
+    }
+
+    .dose-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .dose-input-wrap {
+      position: relative;
+      flex: 0 0 104px;
+    }
+
+    .dose-input-wrap input {
+      width: 100%;
+      background: #12151b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 28px 9px 10px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .dose-unit {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .chip-btn {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .creatine-buttons {
@@ -425,14 +545,42 @@
   <section class="card">
     <div class="creatine-header">
       <div>
-        <div class="creatine-title">Have you had your creatine today?</div>
+        <div class="creatine-title">Creatine Saturation & Dose</div>
         <div class="creatine-date" id="creatineDateLabel"></div>
       </div>
       <span class="creatine-badge" id="creatineStreak">0-day streak</span>
     </div>
+
+    <div class="sat-box">
+      <div class="sat-top">
+        <span>Est. muscle saturation</span>
+        <span class="sat-pct" id="satPctText">70%</span>
+      </div>
+      <div class="sat-bar-bg"><div class="sat-bar-fill" id="satBarFill"></div></div>
+      <div class="sat-meta" id="satMetaText">Today: 0g · Protocol guidance</div>
+    </div>
+
+    <div class="protocol-row">
+      <button type="button" class="proto-btn" id="protoMaintBtn">Maintenance (3–5g/d)</button>
+      <button type="button" class="proto-btn" id="protoLoadBtn">Loading (20g × 7d → 5g)</button>
+    </div>
+
+    <div class="dose-controls">
+      <div class="dose-input-wrap">
+        <input type="number" id="creatineDoseInput" min="0.5" max="30" step="0.5" inputmode="decimal" value="5" aria-label="Creatine grams" />
+        <span class="dose-unit">g</span>
+      </div>
+      <div class="preset-chips">
+        <button type="button" class="chip-btn" data-dose="3">3g</button>
+        <button type="button" class="chip-btn" data-dose="5">5g</button>
+        <button type="button" class="chip-btn" data-dose="10">10g</button>
+        <button type="button" class="chip-btn" data-dose="20">20g</button>
+      </div>
+    </div>
+
     <div class="creatine-buttons">
-      <button class="choice-btn" id="creatineYesBtn">Yes, took it</button>
-      <button class="choice-btn" id="creatineNoBtn">Not yet</button>
+      <button class="choice-btn" id="creatineYesBtn">+ Log Dose Today</button>
+      <button class="choice-btn" id="creatineNoBtn">Clear Today</button>
     </div>
   </section>
 
@@ -476,61 +624,7 @@
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
       const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getMondayOfWeek(date) {
-      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const day = d.getDay(); // 0 = Sun, 1 = Mon, ...
-      const diff = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diff);
-      return toLocalISO(d);
-    }
-
-    function normalizeWeekStartToMonday(iso) {
-      if (!iso) return getMondayOfWeek(new Date());
-      const [y, m, d] = iso.split('-').map(Number);
-      return getMondayOfWeek(new Date(y, m - 1, d));
-    }
-
-    function formatShortDate(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function formatWeekLabel(mondayIso) {
-      const [y, m, d] = mondayIso.split('-').map(Number);
-      const start = new Date(y, m - 1, d);
-      const end = new Date(y, m - 1, d + 6);
-      const opts = { month: 'short', day: 'numeric' };
-      return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
-    }
-
-    function normalizeEntry(entry) {
-      if (typeof entry === 'string') return { date: entry, categories: [], note: '' };
-      return {
-        date: entry.date,
-        categories: Array.isArray(entry.categories) ? entry.categories : [],
-        note: entry.note || ''
-      };
-    }
-
-    function sortLogs(logs) {
-      return [...logs].map(normalizeEntry).sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    function escapeHTML(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function csvCell(value) {
-      const str = String(value ?? '');
-      return `"${str.replace(/"/g, '""')}"`;
+      return `${y}-${m}-${d}`; }  function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }  function getMondayOfWeek(date) { const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()); const day = d.getDay(); const diff = day === 0 ? -6 : 1 - day; d.setDate(d.getDate() + diff); return toLocalISO(d); }  function normalizeWeekStartToMonday(iso) { if (!iso) return getMondayOfWeek(new Date()); return getMondayOfWeek(parseISO(iso)); }  function formatShortDate(iso) { return parseISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }  function formatWeekLabel(mondayIso) { const start = parseISO(mondayIso); const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6); const opts = { month: 'short', day: 'numeric' }; return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`; }  function normalizeEntry(entry) { if (typeof entry === 'string') return { date: entry, categories: [], note: '' }; return { date: entry.date, categories: Array.isArray(entry.categories) ? entry.categories : [], note: entry.note \vert{}\vert{} '' }; }  function normalizeCreatineLogs(logs) { if (!Array.isArray(logs)) return []; const byDate = new Map(); logs.forEach(item => { if (typeof item === 'string') { byDate.set(item, { date: item, grams: 5 }); } else if (item && item.date) { const g = Number(item.grams); byDate.set(item.date, { date: item.date, grams: Number.isFinite(g) && g > 0 ? g : 5 }); } }); return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)); }  function sortLogs(logs) { return [...logs].map(normalizeEntry).sort((a, b) => a.date.localeCompare(b.date)); }  function escapeHTML(str) { return String(str) .replace(/&/g, '&amp;') .replace(/</g, '&lt;') .replace(/>/g, '&gt;') .replace(/"/g, '&quot;'); }  function csvCell(value) { const str = String(value ?? ''); return `"${str.replace(/"/g, '""')}"`;
     }
 
     function loadState() {
@@ -540,7 +634,9 @@
           currentWeekStart: getMondayOfWeek(new Date()),
           currentLogs: [],
           history: [],
-          creatineLogs: []
+          creatineLogs: [],
+          creatineProtocol: 'maintenance',
+          creatineDefaultDose: 5
         };
       }
       const parsed = JSON.parse(raw);
@@ -551,7 +647,9 @@
           weekStart: normalizeWeekStartToMonday(w.weekStart),
           logs: sortLogs(w.logs || [])
         })),
-        creatineLogs: Array.isArray(parsed.creatineLogs) ? [...new Set(parsed.creatineLogs)].sort() : []
+        creatineLogs: normalizeCreatineLogs(parsed.creatineLogs),
+        creatineProtocol: parsed.creatineProtocol === 'loading' ? 'loading' : 'maintenance',
+        creatineDefaultDose: Number(parsed.creatineDefaultDose) > 0 ? Number(parsed.creatineDefaultDose) : 5
       };
     }
 
@@ -576,38 +674,80 @@
     }
 
     function getCreatineStreak(creatineLogs) {
-      const set = new Set(creatineLogs);
+      const map = new Map(creatineLogs.map(x => [x.date, x.grams]));
       const cursor = new Date();
       const todayIso = toLocalISO(cursor);
-      if (!set.has(todayIso)) {
+      if (!map.has(todayIso)) {
         cursor.setDate(cursor.getDate() - 1);
       }
       let streak = 0;
-      while (set.has(toLocalISO(cursor))) {
+      while (map.has(toLocalISO(cursor))) {
         streak++;
         cursor.setDate(cursor.getDate() - 1);
       }
       return streak;
     }
 
-    function setCreatineToday(tookIt) {
+    // Visual saturation estimate (0-100%): baseline ~70% diet stores, ~1.5%/day washout, diminishing uptake
+    function computeSaturation(creatineLogs, targetIso) {
+      const sorted = normalizeCreatineLogs(creatineLogs);
+      if (sorted.length === 0) {
+        return { pct: 70, daysLogged: 0, totalGrams: 0 };
+      }
+      const map = new Map(sorted.map(x => [x.date, x.grams]));
+      const start = parseISO(sorted[0].date);
+      const end = parseISO(targetIso);
+      if (end < start) return { pct: 70, daysLogged: 0, totalGrams: 0 };
+
+      let pool = 70;
+      const cursor = new Date(start);
+      while (cursor <= end) {
+        const iso = toLocalISO(cursor);
+        // Daily turnover / washout (~1.5% of headroom/store)
+        pool = Math.max(55, pool - (pool - 55) * 0.015);
+        const grams = map.get(iso) || 0;
+        if (grams > 0) {
+          const headroom = 100 - pool;
+          const uptakeRate = Math.min(0.24, 0.045 * Math.sqrt(grams / 5));
+          pool = Math.min(100, pool + headroom * uptakeRate);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      const totalGrams = sorted.filter(x => x.date <= targetIso).reduce((sum, x) => sum + x.grams, 0);
+      return { pct: Math.round(pool), daysLogged: sorted.filter(x => x.date <= targetIso).length, totalGrams };
+    }
+
+    function setCreatineToday(gramsOrNull) {
       const state = checkMondayReset(loadState());
       const todayIso = toLocalISO(new Date());
-      const set = new Set(state.creatineLogs);
-      if (tookIt) {
-        set.add(todayIso);
+      const map = new Map(state.creatineLogs.map(x => [x.date, x]));
+      if (gramsOrNull === null) {
+        map.delete(todayIso);
       } else {
-        set.delete(todayIso);
+        const g = Math.max(0.5, Math.min(30, Number(gramsOrNull) || 5));
+        map.set(todayIso, { date: todayIso, grams: g });
+        state.creatineDefaultDose = g;
       }
-      state.creatineLogs = [...set].sort();
+      state.creatineLogs = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+      saveState(state);
+      render();
+    }
+
+    function setCreatineProtocol(protocol) {
+      const state = checkMondayReset(loadState());
+      state.creatineProtocol = protocol === 'loading' ? 'loading' : 'maintenance';
+      if (protocol === 'loading') {
+        state.creatineDefaultDose = 20;
+      } else if (state.creatineDefaultDose === 20) {
+        state.creatineDefaultDose = 5;
+      }
       saveState(state);
       render();
     }
 
     function addLog(dateIso, cats) {
       const state = checkMondayReset(loadState());
-      const [y, m, d] = dateIso.split('-').map(Number);
-      const weekStart = getMondayOfWeek(new Date(y, m - 1, d));
+      const weekStart = getMondayOfWeek(parseISO(dateIso));
       const entry = {
         date: dateIso,
         categories: CATEGORIES.filter(c => cats.includes(c)),
@@ -656,35 +796,7 @@
       const week = state.history[weekIdx];
       if (!week || !week.logs[logIdx]) return;
       const item = week.logs[logIdx];
-      if (!confirm(`Remove workout from ${formatShortDate(item.date)}?`)) return;
-
-      week.logs.splice(logIdx, 1);
-      if (week.logs.length === 0) {
-        state.history.splice(weekIdx, 1);
-      }
-      saveState(state);
-      render();
-    }
-
-    function exportCSV() {
-      const state = checkMondayReset(loadState());
-      const rows = [['Type', 'Week Starting (Monday)', 'Date', 'Categories', 'Notes']];
-      state.currentLogs.forEach(item =>
-        rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), item.note])
-      );
-      state.history.forEach(w => {
-        w.logs.forEach(item =>
-          rows.push(['Workout', w.weekStart, item.date, item.categories.join(' / '), item.note])
-        );
-      });
-      state.creatineLogs.forEach(d => rows.push(['Creatine', '', d, '', 'Taken']));
-
-      const csv = rows.map(r => r.map(csvCell).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `workout-creatine-log-${toLocalISO(new Date())}.csv`;
+      if (!confirm(`Remove workout from ${formatShortDate(item.date)}?`)) return;  week.logs.splice(logIdx, 1); if (week.logs.length === 0) { state.history.splice(weekIdx, 1); } saveState(state); render(); }  function exportCSV() { const state = checkMondayReset(loadState()); const rows = [['Type', 'Week Starting (Monday)', 'Date', 'Categories', 'Grams', 'Notes']]; state.currentLogs.forEach(item => rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), '', item.note]) ); state.history.forEach(w => { w.logs.forEach(item => rows.push(['Workout', w.weekStart, item.date, item.categories.join(' / '), '', item.note]) ); }); state.creatineLogs.forEach(x => rows.push(['Creatine', '', x.date, '', x.grams, 'Logged']));  const csv = rows.map(r => r.map(csvCell).join(',')).join('\n'); const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `workout-creatine-log-${toLocalISO(new Date())}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -713,11 +825,20 @@
 
       // Creatine section
       document.getElementById('creatineDateLabel').textContent = formatShortDate(todayIso);
-      const tookToday = state.creatineLogs.includes(todayIso);
+      const todayEntry = state.creatineLogs.find(x => x.date === todayIso);
+      const tookToday = Boolean(todayEntry);
       const streak = getCreatineStreak(state.creatineLogs);
       const streakEl = document.getElementById('creatineStreak');
       streakEl.textContent = `${streak}-day streak`;
       streakEl.classList.toggle('taken', tookToday);
+
+      const sat = computeSaturation(state.creatineLogs, todayIso);
+      document.getElementById('satPctText').textContent = `${sat.pct}%`;
+      document.getElementById('satBarFill').style.width = `${sat.pct}\%`;  const isLoad = state.creatineProtocol === 'loading'; document.getElementById('protoMaintBtn').classList.toggle('active', !isLoad); document.getElementById('protoLoadBtn').classList.toggle('active', isLoad);  const todayGramText = tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today';
+      const protoHint = isLoad
+        ? 'Loading: ~20g/d (split doses) for 5–7d to saturate fast, then 3–5g/d.'
+        : 'Maintenance: 3–5g/d saturates in ~3–4 wks without loading.';
+      document.getElementById('satMetaText').textContent = `${todayGramText} · ${protoHint}`;  const doseInput = document.getElementById('creatineDoseInput'); if (document.activeElement !== doseInput) { doseInput.value = tookToday ? todayEntry.grams : state.creatineDefaultDose; }  document.getElementById('creatineYesBtn').textContent = tookToday ? `Update (${doseInput.value}g)` : '+ Log Dose Today';
       document.getElementById('creatineYesBtn').classList.toggle('active-yes', tookToday);
       document.getElementById('creatineNoBtn').classList.toggle('active-no', !tookToday);
 
@@ -735,18 +856,7 @@
         badge.textContent = extra > 0 ? `Goal hit (+${extra} bonus)` : 'Goal hit';
         badge.classList.add('hit');
       } else {
-        badge.textContent = `${GOAL - count} left`;
-        badge.classList.remove('hit');
-      }
-
-      const totalSlots = Math.max(GOAL, count);
-      const slotsList = document.getElementById('slotsList');
-      slotsList.innerHTML = '';
-
-      for (let i = 0; i < totalSlots; i++) {
-        const item = state.currentLogs[i];
-        const isDone = Boolean(item);
-        const label = i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`;
+        badge.textContent = `${GOAL - count} left`; badge.classList.remove('hit'); }  const totalSlots = Math.max(GOAL, count); const slotsList = document.getElementById('slotsList'); slotsList.innerHTML = '';  for (let i = 0; i < totalSlots; i++) { const item = state.currentLogs[i]; const isDone = Boolean(item); const label = i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`;
         const isEditing = isDone && editingIndex === i;
 
         const tagsHtml = isDone && !isEditing && item.categories.length > 0
@@ -770,106 +880,4 @@
             <div class="check">${isDone ? '✓' : ''}</div>
             <div style="flex:1; min-width:0;">
               <div class="slot-title">${label}</div>
-              <div class="slot-date">${isDone ? formatShortDate(item.date) : 'Not logged yet'}</div>
-              ${tagsHtml}
-              ${isDone && item.note ? `<div class="slot-note">${escapeHTML(item.note)}</div>` : ''}
-              ${editHtml}
-            </div>
-          </div>
-          ${isDone ? `
-            <div class="slot-actions">
-              <button class="icon-btn edit-btn" aria-label="Edit categories" data-idx="${i}">${isEditing ? 'Done' : '✎'}</button>
-              <button class="icon-btn remove-btn" aria-label="Remove" data-idx="${i}">×</button>
-            </div>
-          ` : ''}
-        `;
-        slotsList.appendChild(row);
-      }
-
-      slotsList.querySelectorAll('.inline-edit-cats .cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          toggleCategoryOnLog(Number(btn.dataset.idx), btn.dataset.cat);
-        });
-      });
-      slotsList.querySelectorAll('.edit-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const idx = Number(e.currentTarget.dataset.idx);
-          editingIndex = editingIndex === idx ? null : idx;
-          render();
-        });
-      });
-      slotsList.querySelectorAll('.remove-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => removeCurrentLog(Number(e.currentTarget.dataset.idx)));
-      });
-
-      renderCategoryPicker();
-
-      // History section
-      const historyList = document.getElementById('historyList');
-      if (state.history.length === 0) {
-        historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Monday.</div>';
-      } else {
-        historyList.innerHTML = state.history.map((week, weekIdx) => {
-          const hit = week.logs.length >= GOAL ? '✅' : '•';
-          const itemsStr = week.logs.map((item, logIdx) => {
-            const parts = [];
-            if (item.categories.length > 0) parts.push(`<span class="history-cats">${escapeHTML(item.categories.join(', '))}</span>`);
-            if (item.note) parts.push(escapeHTML(item.note));
-            const detail = parts.length > 0 ? ` — ${parts.join(' · ')}` : '';
-            return `
-              <div class="history-item">
-                <div class="history-item-text">${formatShortDate(item.date)}${detail}</div>
-                <button type="button" class="icon-btn remove-history-btn" aria-label="Remove past workout" data-week="${weekIdx}" data-log="${logIdx}">×</button>
-              </div>
-            `;
-          }).join('');
-          return `
-            <div class="history-week">
-              <div class="history-top">
-                <span>${formatWeekLabel(week.weekStart)}</span>
-                <span>${hit} ${week.logs.length} workout${week.logs.length === 1 ? '' : 's'}</span>
-              </div>
-              ${itemsStr}
-            </div>
-          `;
-        }).join('');
-
-        historyList.querySelectorAll('.remove-history-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            removeHistoryLog(Number(btn.dataset.week), Number(btn.dataset.log));
-          });
-        });
-      }
-    }
-
-    function submitLog(dateIso) {
-      addLog(dateIso, [...selectedCategories]);
-      selectedCategories.clear();
-      renderCategoryPicker();
-    }
-
-    document.getElementById('creatineYesBtn').addEventListener('click', () => setCreatineToday(true));
-    document.getElementById('creatineNoBtn').addEventListener('click', () => setCreatineToday(false));
-
-    document.getElementById('logTodayBtn').addEventListener('click', () => {
-      submitLog(toLocalISO(new Date()));
-    });
-
-    document.getElementById('logCustomBtn').addEventListener('click', () => {
-      const val = document.getElementById('customDate').value;
-      if (val) {
-        submitLog(val);
-        document.getElementById('customDate').value = '';
-      }
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', exportCSV);
-
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    document.getElementById('customDate').value = toLocalISO(yesterday);
-
-    render();
-  </script>
-</body>
-</html>
+              <div class="slot-date">${isDone ? formatShortDate(item.date) : 'Not logged yet
