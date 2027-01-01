@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Workouts" />
   <link rel="apple-touch-icon" href="IMG_3391.jpeg" />
-  <title>Workout, Creatine & Calorie Checklist</title>
+  <title>Workout & Creatine Checklist</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -19,17 +19,13 @@
       --border: #262b36;
       --blue: #3b82f6;
       --blue-dim: rgba(59, 130, 246, 0.15);
-      --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.15);
-      --red: #ef4444;
-      --red-dim: rgba(239, 68, 68, 0.15);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 16px 16px 40px;
+      padding: 20px 16px 40px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -37,36 +33,21 @@
       margin-inline: auto;
     }
 
-    .tab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-top: 8px;
-      margin-bottom: 18px;
+    header {
+      margin-top: 12px;
+      margin-bottom: 20px;
     }
 
-    .tab-btn {
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.92rem;
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 4px;
       font-weight: 700;
-      cursor: pointer;
     }
 
-    .tab-btn.active { background: #262b36; color: var(--text); }
-    .view { display: none; }
-    .view.active { display: block; }
-
-    header { margin-bottom: 18px; }
-    h1 { font-size: 1.5rem; margin: 0 0 4px; font-weight: 700; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
 
     .card {
       background: var(--card);
@@ -76,16 +57,25 @@
       margin-bottom: 16px;
     }
 
+    /* Creatine Tracker */
     .creatine-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .creatine-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 3px; }
-    .creatine-date { font-size: 0.82rem; color: var(--muted); }
+    .creatine-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .creatine-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
     .creatine-badge {
       font-size: 0.8rem;
@@ -97,69 +87,17 @@
       white-space: nowrap;
     }
 
-    .creatine-badge.taken { background: var(--blue-dim); color: var(--blue); }
-
-    .sat-box {
-      background: #12151b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+    .creatine-badge.taken {
+      background: var(--blue-dim);
+      color: var(--blue);
     }
 
-    .sat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 0.86rem;
+    .creatine-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    .sat-pct { font-weight: 800; color: var(--blue); font-size: 1rem; }
-    .sat-bar-bg { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
-    .sat-bar-fill { height: 100%; width: 0%; background: var(--blue); border-radius: 999px; transition: width 0.25s ease; }
-    .sat-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
-
-    .protocol-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .proto-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #12151b;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .proto-btn.active { border-color: var(--blue); background: var(--blue-dim); color: var(--text); }
-
-    .dose-controls { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .dose-input-wrap { position: relative; flex: 0 0 104px; }
-    .dose-input-wrap input {
-      width: 100%;
-      background: #12151b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 28px 9px 10px;
-      font-size: 16px;
-      font-family: inherit;
-    }
-    .dose-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; pointer-events: none; }
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
-    .chip-btn {
-      padding: 7px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #12151b;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .creatine-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .choice-btn {
       padding: 12px;
       border-radius: 12px;
@@ -170,30 +108,69 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .choice-btn.active-yes { background: var(--blue); border-color: var(--blue); color: #ffffff; }
-    .choice-btn.active-no { background: var(--border); border-color: var(--muted); color: var(--text); }
 
-    .progress-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-    .count { font-size: 1.8rem; font-weight: 800; }
+    .choice-btn.active-yes {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .choice-btn.active-no {
+      background: var(--border);
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* Workout Progress */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .count {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
     .goal-badge {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--border);
       color: var(--muted);
       font-weight: 600;
-      white-space: nowrap;
     }
-    .goal-badge.hit { background: var(--accent-dim); color: var(--accent); }
-    .goal-badge.over { background: var(--red-dim); color: var(--red); }
-    .goal-badge.protein { background: var(--amber-dim); color: var(--amber); }
 
-    .bar-bg { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
-    .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
-    .bar-fill.over { background: var(--red); }
-    .bar-fill.protein { background: var(--amber); }
+    .goal-badge.hit {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
 
-    .slots { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .bar-bg {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .slots {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
     .slot {
       display: flex;
       align-items: flex-start;
@@ -204,237 +181,288 @@
       background: #12151b;
       border: 1px solid var(--border);
     }
-    .slot.done { border-color: rgba(34, 197, 94, 0.45); background: var(--accent-dim); }
-    .slot-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+
+    .slot.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--accent-dim);
+    }
+
+    .slot-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
     .check {
-      width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px; border-radius: 50%;
-      border: 2px solid var(--muted); display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; color: #0f1115;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f1115;
     }
-    .slot.done .check { background: var(--accent); border-color: var(--accent); }
-    .slot-title { font-weight: 600; font-size: 0.95rem; }
-    .slot-date { font-size: 0.82rem; color: var(--muted); }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .tag { font-size: 0.78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
-    .slot-note { margin-top: 4px; font-size: 0.82rem; color: var(--muted); word-break: break-word; }
-    .slot-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .icon-btn { background: none; border: none; color: var(--muted); font-size: 1rem; padding: 4px 6px; cursor: pointer; }
 
-    .picker-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-    .category-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .slot.done .check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .slot-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .slot-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2);
+      color: #bbf7d0;
+    }
+
+    .slot-note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    /* Category Picker */
+    .picker-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .category-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .cat-btn {
-      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: #12151b; color: var(--muted); font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .cat-btn.selected { background: var(--accent); border-color: var(--accent); color: #052e16; }
-    .inline-edit-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .inline-edit-cats .cat-btn { padding: 6px 11px; font-size: 0.8rem; }
 
-    input[type="text"], input[type="number"], input[type="date"] {
-      width: 100%; background: #12151b; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit;
+    .cat-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .inline-edit-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .inline-edit-cats .cat-btn {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      background: #12151b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 16px;
+      font-family: inherit;
     }
 
     .btn-primary {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      background: var(--accent); color: #052e16; font-size: 1rem; font-weight: 700; cursor: pointer;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .backfill-row { display: flex; gap: 8px; margin-top: 10px; }
-    .backfill-row input[type="date"] { flex: 1; }
+
+    .btn-primary:active {
+      opacity: 0.85;
+    }
+
+    .backfill-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .backfill-row input[type="date"] {
+      flex: 1;
+    }
+
     .btn-secondary {
-      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: #12151b; color: var(--text); font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12151b;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .date-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .date-nav input[type="date"] { flex: 1; text-align: center; padding: 9px 10px; }
-    .nav-arrow {
-      width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
-      background: #12151b; color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
-    .goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field-label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    .food-form { display: flex; flex-direction: column; gap: 10px; }
-    .food-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .meal-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 14px; border-radius: 12px; background: #12151b; border: 1px solid var(--border); margin-top: 8px;
-    }
-    .meal-item:first-child { margin-top: 0; }
-    .meal-name { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
-    .meal-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
-    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .section-title h2 { font-size: 1.05rem; margin: 0; }
-    .history-week { padding: 12px 0; border-top: 1px solid var(--border); }
-    .history-week:first-of-type { border-top: none; padding-top: 0; }
-    .history-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
-    .history-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.84rem; line-height: 1.45; margin-top: 4px; }
-    .history-item-text { flex: 1; min-width: 0; }
-    .history-cats { color: var(--text); font-weight: 500; }
-    .empty { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 12px 0; }
+    .section-title h2 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .history-week {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-week:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .history-item-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-cats {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 12px 0;
+    }
   </style>
 </head>
 <body>
 
-  <nav class="tab-bar" role="tablist">
-    <button type="button" class="tab-btn active" id="tabWorkoutsBtn">Workouts</button>
-    <button type="button" class="tab-btn" id="tabCaloriesBtn">Calories</button>
-  </nav>
+  <header>
+    <h1>Workout Checklist</h1>
+    <div class="subtitle" id="weekLabel">Week of ...</div>
+  </header>
 
-  <main class="view active" id="workoutsView">
-    <header>
-      <h1>Workout Checklist</h1>
-      <div class="subtitle" id="weekLabel">Week of ...</div>
-    </header>
-
-    <section class="card">
-      <div class="creatine-header">
-        <div>
-          <div class="creatine-title">Creatine Saturation & Dose</div>
-          <div class="creatine-date" id="creatineDateLabel"></div>
-        </div>
-        <span class="creatine-badge" id="creatineStreak">0-day streak</span>
+  <section class="card">
+    <div class="creatine-header">
+      <div>
+        <div class="creatine-title">Have you had your creatine today?</div>
+        <div class="creatine-date" id="creatineDateLabel"></div>
       </div>
+      <span class="creatine-badge" id="creatineStreak">0-day streak</span>
+    </div>
+    <div class="creatine-buttons">
+      <button class="choice-btn" id="creatineYesBtn">Yes, took it</button>
+      <button class="choice-btn" id="creatineNoBtn">Not yet</button>
+    </div>
+  </section>
 
-      <div class="sat-box">
-        <div class="sat-top">
-          <span>Est. muscle saturation</span>
-          <span class="sat-pct" id="satPctText">70%</span>
-        </div>
-        <div class="sat-bar-bg"><div class="sat-bar-fill" id="satBarFill"></div></div>
-        <div class="sat-meta" id="satMetaText">Today: 0g · Protocol guidance</div>
-      </div>
+  <section class="card">
+    <div class="progress-header">
+      <div><span class="count" id="countText">0</span> <span class="subtitle">/ 3 minimum</span></div>
+      <span class="goal-badge" id="goalBadge">Keep going</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
 
-      <div class="protocol-row">
-        <button type="button" class="proto-btn" id="protoMaintBtn">Maintenance (3–5g/d)</button>
-        <button type="button" class="proto-btn" id="protoLoadBtn">Loading (20g × 7d → 5g)</button>
-      </div>
+    <div class="slots" id="slotsList"></div>
 
-      <div class="dose-controls">
-        <div class="dose-input-wrap">
-          <input type="number" id="creatineDoseInput" min="0.5" max="30" step="0.5" inputmode="decimal" value="5" aria-label="Creatine grams" />
-          <span class="dose-unit">g</span>
-        </div>
-        <div class="preset-chips">
-          <button type="button" class="chip-btn" data-dose="3">3g</button>
-          <button type="button" class="chip-btn" data-dose="5">5g</button>
-          <button type="button" class="chip-btn" data-dose="10">10g</button>
-          <button type="button" class="chip-btn" data-dose="20">20g</button>
-        </div>
-      </div>
+    <div class="picker-label">Muscle groups (optional, tap any):</div>
+    <div class="category-picker" id="categoryPicker"></div>
 
-      <div class="creatine-buttons">
-        <button type="button" class="choice-btn" id="creatineYesBtn">+ Log Dose Today</button>
-        <button type="button" class="choice-btn" id="creatineNoBtn">Clear Today</button>
-      </div>
-    </section>
+    <button class="btn-primary" id="logTodayBtn">+ Log Workout Today</button>
 
-    <section class="card">
-      <div class="progress-header">
-        <div><span class="count" id="countText">0</span> <span class="subtitle">/ 3 minimum</span></div>
-        <span class="goal-badge" id="goalBadge">Keep going</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+    <div class="backfill-row">
+      <input type="date" id="customDate" />
+      <button class="btn-secondary" id="logCustomBtn">Add Date</button>
+    </div>
+  </section>
 
-      <div class="slots" id="slotsList"></div>
-
-      <div class="picker-label">Muscle groups (optional, tap any):</div>
-      <div class="category-picker" id="categoryPicker">
-        <button type="button" class="cat-btn" data-cat="Chest">Chest</button>
-        <button type="button" class="cat-btn" data-cat="Back">Back</button>
-        <button type="button" class="cat-btn" data-cat="Legs">Legs</button>
-        <button type="button" class="cat-btn" data-cat="Bicep">Bicep</button>
-        <button type="button" class="cat-btn" data-cat="Tricep">Tricep</button>
-      </div>
-
-      <button type="button" class="btn-primary" id="logTodayBtn">+ Log Workout Today</button>
-
-      <div class="backfill-row">
-        <input type="date" id="customDate" />
-        <button type="button" class="btn-secondary" id="logCustomBtn">Add Date</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-title">
-        <h2>Past Weeks</h2>
-        <button type="button" class="btn-secondary" id="exportBtn">Export CSV</button>
-      </div>
-      <div id="historyList"></div>
-    </section>
-  </main>
-
-  <main class="view" id="caloriesView">
-    <header>
-      <h1>Daily Calories</h1>
-      <div class="subtitle" id="calDateSubtitle">Today</div>
-    </header>
-
-    <section class="card">
-      <div class="date-nav">
-        <button type="button" class="nav-arrow" id="prevDayBtn" aria-label="Previous day">&lsaquo;</button>
-        <input type="date" id="calDateInput" />
-        <button type="button" class="nav-arrow" id="nextDayBtn" aria-label="Next day">&rsaquo;</button>
-      </div>
-
-      <div class="progress-header">
-        <div><span class="count" id="calTotalText">0</span> <span class="subtitle" id="calLimitText">/ 2000 kcal</span></div>
-        <span class="goal-badge" id="calStatusBadge">2000 left</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="calBarFill"></div></div>
-
-      <div id="proteinSummary" style="display:none;">
-        <div class="progress-header">
-          <div><span class="count" style="font-size:1.35rem;" id="proteinTotalText">0g</span> <span class="subtitle" id="proteinGoalText">protein</span></div>
-          <span class="goal-badge protein" id="proteinStatusBadge">Tracked</span>
-        </div>
-        <div class="bar-bg" style="margin-bottom:0;"><div class="bar-fill protein" id="proteinBarFill"></div></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-title" style="margin-bottom:10px;"><h2>Add Entry</h2></div>
-      <form class="food-form" id="foodForm">
-        <div>
-          <label class="field-label" for="foodNameInput">Food / meal (optional)</label>
-          <input type="text" id="foodNameInput" maxlength="80" placeholder="e.g., Chicken bowl" />
-        </div>
-        <div class="food-row">
-          <div>
-            <label class="field-label" for="foodCalInput">Calories *</label>
-            <input type="number" id="foodCalInput" min="1" step="1" inputmode="numeric" placeholder="e.g., 550" required />
-          </div>
-          <div>
-            <label class="field-label" for="foodProteinInput">Protein g (optional)</label>
-            <input type="number" id="foodProteinInput" min="0" step="1" inputmode="numeric" placeholder="e.g., 42" />
-          </div>
-        </div>
-        <button type="submit" class="btn-primary">+ Add to Day</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <div class="section-title">
-        <h2>Logged Entries</h2>
-        <button type="button" class="btn-secondary" id="exportCalBtn">Export CSV</button>
-      </div>
-      <div id="mealsList"></div>
-    </section>
-
-    <section class="card">
-      <div class="section-title" style="margin-bottom:10px;"><h2>Daily Targets</h2></div>
-      <div class="goal-grid">
-        <div>
-          <label class="field-label" for="calLimitInput">Calorie limit</label>
-          <input type="number" id="calLimitInput" min="100" step="50" inputmode="numeric" placeholder="2000" />
-        </div>
-        <div>
-          <label class="field-label" for="proteinGoalInput">Protein goal g (optional)</label>
-          <input type="number" id="proteinGoalInput" min="0" step="5" inputmode="numeric" placeholder="e.g., 150" />
-        </div>
-      </div>
-    </section>
-  </main>
+  <section class="card">
+    <div class="section-title">
+      <h2>Past Weeks</h2>
+      <button class="btn-secondary" id="exportBtn">Export CSV</button>
+    </div>
+    <div id="historyList"></div>
+  </section>
 
   <script>
     const STORAGE_KEY = 'workout_checklist_v1';
@@ -443,8 +471,6 @@
 
     let selectedCategories = new Set();
     let editingIndex = null;
-    let activeTab = 'workouts';
-    let selectedCalDate = toLocalISO(new Date());
 
     function toLocalISO(date) {
       const y = date.getFullYear();
@@ -453,132 +479,94 @@
       return `${y}-${m}-${d}`;
     }
 
-    function parseISO(iso) {
-      const parts = String(iso || '').split('-').map(Number);
-      if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return new Date();
-      return new Date(parts[0], parts[1] - 1, parts[2]);
-    }
-
-    function shiftISO(iso, days) {
-      const dt = parseISO(iso);
-      dt.setDate(dt.getDate() + days);
-      return toLocalISO(dt);
-    }
-
     function getMondayOfWeek(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const day = d.getDay();
+      const day = d.getDay(); // 0 = Sun, 1 = Mon, ...
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return toLocalISO(d);
     }
 
     function normalizeWeekStartToMonday(iso) {
-      return getMondayOfWeek(parseISO(iso));
+      if (!iso) return getMondayOfWeek(new Date());
+      const [y, m, d] = iso.split('-').map(Number);
+      return getMondayOfWeek(new Date(y, m - 1, d));
     }
 
     function formatShortDate(iso) {
-      return parseISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     function formatWeekLabel(mondayIso) {
-      const start = parseISO(mondayIso);
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      const [y, m, d] = mondayIso.split('-').map(Number);
+      const start = new Date(y, m - 1, d);
+      const end = new Date(y, m - 1, d + 6);
       const opts = { month: 'short', day: 'numeric' };
       return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
     }
 
     function normalizeEntry(entry) {
       if (typeof entry === 'string') return { date: entry, categories: [], note: '' };
-      if (!entry || typeof entry !== 'object') return { date: toLocalISO(new Date()), categories: [], note: '' };
       return {
-        date: entry.date || toLocalISO(new Date()),
+        date: entry.date,
         categories: Array.isArray(entry.categories) ? entry.categories : [],
         note: entry.note || ''
       };
     }
 
-    function normalizeCreatineLogs(logs) {
-      if (!Array.isArray(logs)) return [];
-      const byDate = new Map();
-      logs.forEach(item => {
-        if (typeof item === 'string') {
-          byDate.set(item, { date: item, grams: 5 });
-        } else if (item && item.date) {
-          const g = Number(item.grams);
-          byDate.set(item.date, { date: item.date, grams: Number.isFinite(g) && g > 0 ? g : 5 });
-        }
-      });
-      return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-    }
-
     function sortLogs(logs) {
-      return (Array.isArray(logs) ? logs : []).map(normalizeEntry).sort((a, b) => a.date.localeCompare(b.date));
+      return [...logs].map(normalizeEntry).sort((a, b) => a.date.localeCompare(b.date));
     }
 
     function escapeHTML(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function csvCell(value) {
-      return `"${String(value ?? '').replace(/"/g, '""')}"`;
-    }
-
-    function defaultState() {
-      return {
-        currentWeekStart: getMondayOfWeek(new Date()),
-        currentLogs: [],
-        history: [],
-        creatineLogs: [],
-        creatineProtocol: 'maintenance',
-        creatineDefaultDose: 5,
-        calorieGoal: 2000,
-        proteinGoal: 0,
-        calorieLogs: {}
-      };
+      const str = String(value ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
     }
 
     function loadState() {
-      let raw = null;
-      try {
-        raw = localStorage.getItem(STORAGE_KEY);
-      } catch {
-        return defaultState();
-      }
-      if (!raw) return defaultState();
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return defaultState();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
         return {
-          currentWeekStart: normalizeWeekStartToMonday(parsed.currentWeekStart),
-          currentLogs: sortLogs(parsed.currentLogs),
-          history: (Array.isArray(parsed.history) ? parsed.history : []).map(w => ({
-            weekStart: normalizeWeekStartToMonday(w && w.weekStart),
-            logs: sortLogs(w && w.logs)
-          })),
-          creatineLogs: normalizeCreatineLogs(parsed.creatineLogs),
-          creatineProtocol: parsed.creatineProtocol === 'loading' ? 'loading' : 'maintenance',
-          creatineDefaultDose: Number(parsed.creatineDefaultDose) > 0 ? Number(parsed.creatineDefaultDose) : 5,
-          calorieGoal: Number(parsed.calorieGoal) > 0 ? Number(parsed.calorieGoal) : 2000,
-          proteinGoal: Number(parsed.proteinGoal) > 0 ? Number(parsed.proteinGoal) : 0,
-          calorieLogs: parsed.calorieLogs && typeof parsed.calorieLogs === 'object' ? parsed.calorieLogs : {}
+          currentWeekStart: getMondayOfWeek(new Date()),
+          currentLogs: [],
+          history: [],
+          creatineLogs: []
         };
-      } catch {
-        return defaultState();
       }
+      const parsed = JSON.parse(raw);
+      return {
+        currentWeekStart: normalizeWeekStartToMonday(parsed.currentWeekStart),
+        currentLogs: sortLogs(parsed.currentLogs || []),
+        history: (parsed.history || []).map(w => ({
+          weekStart: normalizeWeekStartToMonday(w.weekStart),
+          logs: sortLogs(w.logs || [])
+        })),
+        creatineLogs: Array.isArray(parsed.creatineLogs) ? [...new Set(parsed.creatineLogs)].sort() : []
+      };
     }
 
     function saveState(state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function checkMondayReset(state) {
       const actualWeekStart = getMondayOfWeek(new Date());
       if (state.currentWeekStart !== actualWeekStart) {
         if (state.currentLogs.length > 0) {
-          state.history.unshift({ weekStart: state.currentWeekStart, logs: sortLogs(state.currentLogs) });
+          state.history.unshift({
+            weekStart: state.currentWeekStart,
+            logs: sortLogs(state.currentLogs)
+          });
         }
         state.currentWeekStart = actualWeekStart;
         state.currentLogs = [];
@@ -587,82 +575,48 @@
       return state;
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      document.getElementById('tabWorkoutsBtn').classList.toggle('active', tab === 'workouts');
-      document.getElementById('tabCaloriesBtn').classList.toggle('active', tab === 'calories');
-      document.getElementById('workoutsView').classList.toggle('active', tab === 'workouts');
-      document.getElementById('caloriesView').classList.toggle('active', tab === 'calories');
-      render();
-    }
-
     function getCreatineStreak(creatineLogs) {
-      const map = new Map(creatineLogs.map(x => [x.date, x.grams]));
+      const set = new Set(creatineLogs);
       const cursor = new Date();
       const todayIso = toLocalISO(cursor);
-      if (!map.has(todayIso)) cursor.setDate(cursor.getDate() - 1);
+      if (!set.has(todayIso)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
       let streak = 0;
-      while (map.has(toLocalISO(cursor))) {
+      while (set.has(toLocalISO(cursor))) {
         streak++;
         cursor.setDate(cursor.getDate() - 1);
       }
       return streak;
     }
 
-    function computeSaturation(creatineLogs, targetIso) {
-      const sorted = normalizeCreatineLogs(creatineLogs);
-      if (sorted.length === 0) return { pct: 70 };
-      const map = new Map(sorted.map(x => [x.date, x.grams]));
-      const start = parseISO(sorted[0].date);
-      const end = parseISO(targetIso);
-      if (end < start) return { pct: 70 };
-      let pool = 70;
-      const cursor = new Date(start);
-      while (cursor <= end) {
-        const iso = toLocalISO(cursor);
-        pool = Math.max(55, pool - (pool - 55) * 0.015);
-        const grams = map.get(iso) || 0;
-        if (grams > 0) {
-          const headroom = 100 - pool;
-          const uptakeRate = Math.min(0.24, 0.045 * Math.sqrt(grams / 5));
-          pool = Math.min(100, pool + headroom * uptakeRate);
-        }
-        cursor.setDate(cursor.getDate() + 1);
-      }
-      return { pct: Math.round(pool) };
-    }
-
-    function setCreatineToday(gramsOrNull) {
+    function setCreatineToday(tookIt) {
       const state = checkMondayReset(loadState());
       const todayIso = toLocalISO(new Date());
-      const map = new Map(state.creatineLogs.map(x => [x.date, x]));
-      if (gramsOrNull === null) {
-        map.delete(todayIso);
+      const set = new Set(state.creatineLogs);
+      if (tookIt) {
+        set.add(todayIso);
       } else {
-        const g = Math.max(0.5, Math.min(30, Number(gramsOrNull) || 5));
-        map.set(todayIso, { date: todayIso, grams: g });
-        state.creatineDefaultDose = g;
+        set.delete(todayIso);
       }
-      state.creatineLogs = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
-      saveState(state);
-      render();
-    }
-
-    function setCreatineProtocol(protocol) {
-      const state = checkMondayReset(loadState());
-      state.creatineProtocol = protocol === 'loading' ? 'loading' : 'maintenance';
-      if (protocol === 'loading') state.creatineDefaultDose = 20;
-      else if (state.creatineDefaultDose === 20) state.creatineDefaultDose = 5;
+      state.creatineLogs = [...set].sort();
       saveState(state);
       render();
     }
 
     function addLog(dateIso, cats) {
       const state = checkMondayReset(loadState());
-      const weekStart = getMondayOfWeek(parseISO(dateIso));
-      const entry = { date: dateIso, categories: CATEGORIES.filter(c => cats.includes(c)), note: '' };
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const weekStart = getMondayOfWeek(new Date(y, m - 1, d));
+      const entry = {
+        date: dateIso,
+        categories: CATEGORIES.filter(c => cats.includes(c)),
+        note: ''
+      };
+
       if (weekStart === state.currentWeekStart) {
-        state.currentLogs = sortLogs([...state.currentLogs, entry]);
+        state.currentLogs.push(entry);
+        state.currentLogs = sortLogs(state.currentLogs);
       } else {
         let bucket = state.history.find(h => h.weekStart === weekStart);
         if (!bucket) {
@@ -670,7 +624,8 @@
           state.history.push(bucket);
           state.history.sort((a, b) => b.weekStart.localeCompare(a.weekStart));
         }
-        bucket.logs = sortLogs([...bucket.logs, entry]);
+        bucket.logs.push(entry);
+        bucket.logs = sortLogs(bucket.logs);
       }
       saveState(state);
       render();
@@ -681,7 +636,8 @@
       const entry = state.currentLogs[index];
       if (!entry) return;
       const set = new Set(entry.categories || []);
-      if (set.has(cat)) set.delete(cat); else set.add(cat);
+      if (set.has(cat)) set.delete(cat);
+      else set.add(cat);
       entry.categories = CATEGORIES.filter(c => set.has(c));
       saveState(state);
       render();
@@ -699,96 +655,79 @@
       const state = checkMondayReset(loadState());
       const week = state.history[weekIdx];
       if (!week || !week.logs[logIdx]) return;
-      if (!confirm(`Remove workout from ${formatShortDate(week.logs[logIdx].date)}?`)) return;
+      const item = week.logs[logIdx];
+      if (!confirm(`Remove workout from ${formatShortDate(item.date)}?`)) return;
+
       week.logs.splice(logIdx, 1);
-      if (week.logs.length === 0) state.history.splice(weekIdx, 1);
+      if (week.logs.length === 0) {
+        state.history.splice(weekIdx, 1);
+      }
       saveState(state);
       render();
     }
 
-    function addMeal(name, calories, protein) {
-      const state = checkMondayReset(loadState());
-      if (!Array.isArray(state.calorieLogs[selectedCalDate])) state.calorieLogs[selectedCalDate] = [];
-      state.calorieLogs[selectedCalDate].push({
-        name: name.trim() || 'Entry',
-        calories: Math.round(calories),
-        protein: protein !== null ? Math.round(protein) : null
-      });
-      saveState(state);
-      renderCalories(state);
-    }
-
-    function removeMeal(index) {
-      const state = checkMondayReset(loadState());
-      const list = state.calorieLogs[selectedCalDate];
-      if (!Array.isArray(list)) return;
-      list.splice(index, 1);
-      if (list.length === 0) delete state.calorieLogs[selectedCalDate];
-      saveState(state);
-      renderCalories(state);
-    }
-
     function exportCSV() {
       const state = checkMondayReset(loadState());
-      const rows = [['Type', 'Week Starting (Monday)', 'Date', 'Categories / Meal', 'Calories', 'Grams / Protein (g)', 'Notes']];
-      state.currentLogs.forEach(item => rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), '', '', item.note]));
-      state.history.forEach(w => w.logs.forEach(item => rows.push(['Workout', w.weekStart, item.date, item.categories.join(' / '), '', '', item.note])));
-      state.creatineLogs.forEach(x => rows.push(['Creatine', '', x.date, '', '', x.grams, 'Logged']));
-      Object.keys(state.calorieLogs).sort().forEach(dateIso => {
-        (state.calorieLogs[dateIso] || []).forEach(meal => rows.push(['Calories', '', dateIso, meal.name, meal.calories, meal.protein ?? '', '']));
+      const rows = [['Type', 'Week Starting (Monday)', 'Date', 'Categories', 'Notes']];
+      state.currentLogs.forEach(item =>
+        rows.push(['Workout', state.currentWeekStart, item.date, item.categories.join(' / '), item.note])
+      );
+      state.history.forEach(w => {
+        w.logs.forEach(item =>
+          rows.push(['Workout', w.weekStart, item.date, item.categories.join(' / '), item.note])
+        );
       });
+      state.creatineLogs.forEach(d => rows.push(['Creatine', '', d, '', 'Taken']));
+
       const csv = rows.map(r => r.map(csvCell).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tracker-log-${toLocalISO(new Date())}.csv`;
+      a.download = `workout-creatine-log-${toLocalISO(new Date())}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function renderCategoryPicker() {
       const picker = document.getElementById('categoryPicker');
-      picker.innerHTML = CATEGORIES.map(cat => `<button type="button" class="cat-btn ${selectedCategories.has(cat) ? 'selected' : ''}" data-cat="${cat}">${cat}</button>`).join('');
+      picker.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-btn ${selectedCategories.has(cat) ? 'selected' : ''}" data-cat="${cat}">
+          ${cat}
+        </button>
+      `).join('');
+
       picker.querySelectorAll('.cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const cat = btn.dataset.cat;
-          if (selectedCategories.has(cat)) selectedCategories.delete(cat); else selectedCategories.add(cat);
+          if (selectedCategories.has(cat)) selectedCategories.delete(cat);
+          else selectedCategories.add(cat);
           renderCategoryPicker();
         });
       });
     }
 
-    function renderWorkouts(state) {
+    function render() {
+      const state = checkMondayReset(loadState());
       const todayIso = toLocalISO(new Date());
+
+      // Creatine section
       document.getElementById('creatineDateLabel').textContent = formatShortDate(todayIso);
-      const todayEntry = state.creatineLogs.find(x => x.date === todayIso);
-      const tookToday = Boolean(todayEntry);
+      const tookToday = state.creatineLogs.includes(todayIso);
       const streak = getCreatineStreak(state.creatineLogs);
       const streakEl = document.getElementById('creatineStreak');
       streakEl.textContent = `${streak}-day streak`;
       streakEl.classList.toggle('taken', tookToday);
-
-      const sat = computeSaturation(state.creatineLogs, todayIso);
-      document.getElementById('satPctText').textContent = `${sat.pct}%`;
-      document.getElementById('satBarFill').style.width = `${sat.pct}%`;
-
-      const isLoad = state.creatineProtocol === 'loading';
-      document.getElementById('protoMaintBtn').classList.toggle('active', !isLoad);
-      document.getElementById('protoLoadBtn').classList.toggle('active', isLoad);
-      const hint = isLoad ? 'Loading: ~20g/d (split) for 5–7d, then 3–5g/d.' : 'Maintenance: 3–5g/d saturates in ~3–4 wks.';
-      document.getElementById('satMetaText').textContent = `${tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today'} · ${hint}`;
-
-      const doseInput = document.getElementById('creatineDoseInput');
-      if (document.activeElement !== doseInput) doseInput.value = tookToday ? todayEntry.grams : state.creatineDefaultDose;
-      document.getElementById('creatineYesBtn').textContent = tookToday ? `Update (${doseInput.value}g)` : '+ Log Dose Today';
       document.getElementById('creatineYesBtn').classList.toggle('active-yes', tookToday);
       document.getElementById('creatineNoBtn').classList.toggle('active-no', !tookToday);
 
+      // Workout section
       const count = state.currentLogs.length;
       document.getElementById('weekLabel').textContent = `Week of ${formatWeekLabel(state.currentWeekStart)} · Resets Monday`;
       document.getElementById('countText').textContent = count;
-      document.getElementById('barFill').style.width = `${Math.min((count / GOAL) * 100, 100)}%`;
+
+      const pct = Math.min((count / GOAL) * 100, 100);
+      document.getElementById('barFill').style.width = `${pct}%`;
 
       const badge = document.getElementById('goalBadge');
       if (count >= GOAL) {
@@ -803,37 +742,69 @@
       const totalSlots = Math.max(GOAL, count);
       const slotsList = document.getElementById('slotsList');
       slotsList.innerHTML = '';
+
       for (let i = 0; i < totalSlots; i++) {
         const item = state.currentLogs[i];
         const isDone = Boolean(item);
+        const label = i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`;
         const isEditing = isDone && editingIndex === i;
+
         const tagsHtml = isDone && !isEditing && item.categories.length > 0
-          ? `<div class="tag-row">${item.categories.map(c => `<span class="tag">${escapeHTML(c)}</span>`).join('')}</div>` : '';
+          ? `<div class="tag-row">${item.categories.map(c => `<span class="tag">${escapeHTML(c)}</span>`).join('')}</div>`
+          : '';
+
         const editHtml = isEditing
-          ? `<div class="inline-edit-cats">${CATEGORIES.map(c => `<button type="button" class="cat-btn ${item.categories.includes(c) ? 'selected' : ''}" data-idx="${i}" data-cat="${c}">${c}</button>`).join('')}</div>` : '';
+          ? `<div class="inline-edit-cats">
+               ${CATEGORIES.map(c => `
+                 <button type="button" class="cat-btn ${item.categories.includes(c) ? 'selected' : ''}" data-idx="${i}" data-cat="${c}">
+                   ${c}
+                 </button>
+               `).join('')}
+             </div>`
+          : '';
+
         const row = document.createElement('div');
         row.className = `slot ${isDone ? 'done' : ''}`;
         row.innerHTML = `
           <div class="slot-left">
             <div class="check">${isDone ? '✓' : ''}</div>
             <div style="flex:1; min-width:0;">
-              <div class="slot-title">${i < GOAL ? `Workout ${i + 1}` : `Bonus Workout ${i - GOAL + 1}`}</div>
+              <div class="slot-title">${label}</div>
               <div class="slot-date">${isDone ? formatShortDate(item.date) : 'Not logged yet'}</div>
               ${tagsHtml}
               ${isDone && item.note ? `<div class="slot-note">${escapeHTML(item.note)}</div>` : ''}
               ${editHtml}
             </div>
           </div>
-          ${isDone ? `<div class="slot-actions"><button type="button" class="icon-btn edit-btn" data-idx="${i}">${isEditing ? 'Done' : '✎'}</button><button type="button" class="icon-btn remove-btn" data-idx="${i}">×</button></div>` : ''}
+          ${isDone ? `
+            <div class="slot-actions">
+              <button class="icon-btn edit-btn" aria-label="Edit categories" data-idx="${i}">${isEditing ? 'Done' : '✎'}</button>
+              <button class="icon-btn remove-btn" aria-label="Remove" data-idx="${i}">×</button>
+            </div>
+          ` : ''}
         `;
         slotsList.appendChild(row);
       }
 
-      slotsList.querySelectorAll('.inline-edit-cats .cat-btn').forEach(btn => btn.addEventListener('click', () => toggleCategoryOnLog(Number(btn.dataset.idx), btn.dataset.cat)));
-      slotsList.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', e => { const idx = Number(e.currentTarget.dataset.idx); editingIndex = editingIndex === idx ? null : idx; render(); }));
-      slotsList.querySelectorAll('.remove-btn').forEach(btn => btn.addEventListener('click', e => removeCurrentLog(Number(e.currentTarget.dataset.idx))));
+      slotsList.querySelectorAll('.inline-edit-cats .cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleCategoryOnLog(Number(btn.dataset.idx), btn.dataset.cat);
+        });
+      });
+      slotsList.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          editingIndex = editingIndex === idx ? null : idx;
+          render();
+        });
+      });
+      slotsList.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => removeCurrentLog(Number(e.currentTarget.dataset.idx)));
+      });
+
       renderCategoryPicker();
 
+      // History section
       const historyList = document.getElementById('historyList');
       if (state.history.length === 0) {
         historyList.innerHTML = '<div class="empty">Completed weeks will appear here every Monday.</div>';
@@ -844,111 +815,60 @@
             const parts = [];
             if (item.categories.length > 0) parts.push(`<span class="history-cats">${escapeHTML(item.categories.join(', '))}</span>`);
             if (item.note) parts.push(escapeHTML(item.note));
-            return `<div class="history-item"><div class="history-item-text">${formatShortDate(item.date)}${parts.length ? ` — ${parts.join(' · ')}` : ''}</div><button type="button" class="icon-btn remove-history-btn" data-week="${weekIdx}" data-log="${logIdx}">×</button></div>`;
+            const detail = parts.length > 0 ? ` — ${parts.join(' · ')}` : '';
+            return `
+              <div class="history-item">
+                <div class="history-item-text">${formatShortDate(item.date)}${detail}</div>
+                <button type="button" class="icon-btn remove-history-btn" aria-label="Remove past workout" data-week="${weekIdx}" data-log="${logIdx}">×</button>
+              </div>
+            `;
           }).join('');
-          return `<div class="history-week"><div class="history-top"><span>${formatWeekLabel(week.weekStart)}</span><span>${hit} ${week.logs.length} workout${week.logs.length === 1 ? '' : 's'}</span></div>${itemsStr}</div>`;
+          return `
+            <div class="history-week">
+              <div class="history-top">
+                <span>${formatWeekLabel(week.weekStart)}</span>
+                <span>${hit} ${week.logs.length} workout${week.logs.length === 1 ? '' : 's'}</span>
+              </div>
+              ${itemsStr}
+            </div>
+          `;
         }).join('');
-        historyList.querySelectorAll('.remove-history-btn').forEach(btn => btn.addEventListener('click', () => removeHistoryLog(Number(btn.dataset.week), Number(btn.dataset.log))));
+
+        historyList.querySelectorAll('.remove-history-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            removeHistoryLog(Number(btn.dataset.week), Number(btn.dataset.log));
+          });
+        });
       }
     }
 
-    function renderCalories(state) {
-      const todayIso = toLocalISO(new Date());
-      document.getElementById('calDateInput').value = selectedCalDate;
-      document.getElementById('calDateSubtitle').textContent = `${selectedCalDate === todayIso ? 'Today · ' : ''}${formatShortDate(selectedCalDate)}`;
-
-      const meals = state.calorieLogs[selectedCalDate] || [];
-      const totalCal = meals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
-      const totalProtein = meals.reduce((sum, m) => sum + (Number(m.protein) || 0), 0);
-      const hasProteinEntries = meals.some(m => m.protein !== null && m.protein !== undefined);
-
-      const limit = state.calorieGoal;
-      const diff = limit - totalCal;
-      document.getElementById('calTotalText').textContent = totalCal;
-      document.getElementById('calLimitText').textContent = `/ ${limit} kcal`;
-      const calBar = document.getElementById('calBarFill');
-      calBar.style.width = `${Math.min((totalCal / limit) * 100, 100)}%`;
-      calBar.classList.toggle('over', diff < 0);
-      const calBadge = document.getElementById('calStatusBadge');
-      calBadge.textContent = diff >= 0 ? `${diff} left` : `${Math.abs(diff)} over`;
-      calBadge.className = `goal-badge ${diff >= 0 ? 'hit' : 'over'}`;
-
-      const proteinSummary = document.getElementById('proteinSummary');
-      if (state.proteinGoal > 0 || hasProteinEntries) {
-        proteinSummary.style.display = 'block';
-        document.getElementById('proteinTotalText').textContent = `${totalProtein}g`;
-        if (state.proteinGoal > 0) {
-          const pLeft = state.proteinGoal - totalProtein;
-          document.getElementById('proteinGoalText').textContent = `/ ${state.proteinGoal}g protein`;
-          document.getElementById('proteinBarFill').style.width = `${Math.min((totalProtein / state.proteinGoal) * 100, 100)}%`;
-          document.getElementById('proteinStatusBadge').textContent = pLeft > 0 ? `${pLeft}g left` : 'Goal hit';
-        } else {
-          document.getElementById('proteinGoalText').textContent = 'protein';
-          document.getElementById('proteinBarFill').style.width = '100%';
-          document.getElementById('proteinStatusBadge').textContent = 'Tracked';
-        }
-      } else {
-        proteinSummary.style.display = 'none';
-      }
-
-      const calLimitInput = document.getElementById('calLimitInput');
-      if (document.activeElement !== calLimitInput) calLimitInput.value = state.calorieGoal;
-      const proteinGoalInput = document.getElementById('proteinGoalInput');
-      if (document.activeElement !== proteinGoalInput) proteinGoalInput.value = state.proteinGoal > 0 ? state.proteinGoal : '';
-
-      const mealsList = document.getElementById('mealsList');
-      if (meals.length === 0) {
-        mealsList.innerHTML = `<div class="empty">No entries logged for ${formatShortDate(selectedCalDate)}.</div>`;
-      } else {
-        mealsList.innerHTML = meals.map((meal, idx) => `<div class="meal-item"><div style="min-width:0;"><div class="meal-name">${escapeHTML(meal.name)}</div><div class="meal-meta">${meal.calories} kcal${meal.protein !== null && meal.protein !== undefined ? ` · ${meal.protein}g protein` : ''}</div></div><button type="button" class="icon-btn remove-meal-btn" data-idx="${idx}">×</button></div>`).join('');
-        mealsList.querySelectorAll('.remove-meal-btn').forEach(btn => btn.addEventListener('click', e => removeMeal(Number(e.currentTarget.dataset.idx))));
-      }
+    function submitLog(dateIso) {
+      addLog(dateIso, [...selectedCategories]);
+      selectedCategories.clear();
+      renderCategoryPicker();
     }
 
-    function render() {
-      const state = checkMondayReset(loadState());
-      renderWorkouts(state);
-      renderCalories(state);
-    }
+    document.getElementById('creatineYesBtn').addEventListener('click', () => setCreatineToday(true));
+    document.getElementById('creatineNoBtn').addEventListener('click', () => setCreatineToday(false));
 
-    document.getElementById('tabWorkoutsBtn').addEventListener('click', () => switchTab('workouts'));
-    document.getElementById('tabCaloriesBtn').addEventListener('click', () => switchTab('calories'));
-    document.getElementById('protoMaintBtn').addEventListener('click', () => setCreatineProtocol('maintenance'));
-    document.getElementById('protoLoadBtn').addEventListener('click', () => setCreatineProtocol('loading'));
-    document.querySelectorAll('.chip-btn').forEach(btn => btn.addEventListener('click', () => {
-      const g = Number(btn.dataset.dose);
-      document.getElementById('creatineDoseInput').value = g;
-      setCreatineToday(g);
-    }));
-    document.getElementById('creatineYesBtn').addEventListener('click', () => setCreatineToday(Number(document.getElementById('creatineDoseInput').value) || 5));
-    document.getElementById('creatineNoBtn').addEventListener('click', () => setCreatineToday(null));
-    document.getElementById('logTodayBtn').addEventListener('click', () => { addLog(toLocalISO(new Date()), [...selectedCategories]); selectedCategories.clear(); renderCategoryPicker(); });
+    document.getElementById('logTodayBtn').addEventListener('click', () => {
+      submitLog(toLocalISO(new Date()));
+    });
+
     document.getElementById('logCustomBtn').addEventListener('click', () => {
       const val = document.getElementById('customDate').value;
-      if (val) { addLog(val, [...selectedCategories]); selectedCategories.clear(); document.getElementById('customDate').value = ''; }
+      if (val) {
+        submitLog(val);
+        document.getElementById('customDate').value = '';
+      }
     });
+
     document.getElementById('exportBtn').addEventListener('click', exportCSV);
-    document.getElementById('exportCalBtn').addEventListener('click', exportCSV);
-    document.getElementById('prevDayBtn').addEventListener('click', () => { selectedCalDate = shiftISO(selectedCalDate, -1); renderCalories(loadState()); });
-    document.getElementById('nextDayBtn').addEventListener('click', () => { selectedCalDate = shiftISO(selectedCalDate, 1); renderCalories(loadState()); });
-    document.getElementById('calDateInput').addEventListener('change', e => { if (e.target.value) { selectedCalDate = e.target.value; renderCalories(loadState()); } });
-    document.getElementById('calLimitInput').addEventListener('change', e => { const val = Number(e.target.value); if (val >= 100) { const s = loadState(); s.calorieGoal = Math.round(val); saveState(s); renderCalories(s); } });
-    document.getElementById('proteinGoalInput').addEventListener('change', e => { const val = e.target.value.trim(); const s = loadState(); s.proteinGoal = val === '' ? 0 : Math.max(0, Math.round(Number(val))); saveState(s); renderCalories(s); });
-    document.getElementById('foodForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const nameEl = document.getElementById('foodNameInput');
-      const calEl = document.getElementById('foodCalInput');
-      const proEl = document.getElementById('foodProteinInput');
-      const calories = Number(calEl.value);
-      if (!calories || calories <= 0) return;
-      const protein = proEl.value.trim() === '' ? null : Math.max(0, Number(proEl.value));
-      addMeal(nameEl.value, calories, protein);
-      nameEl.value = ''; calEl.value = ''; proEl.value = '';
-    });
 
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     document.getElementById('customDate').value = toLocalISO(yesterday);
+
     render();
   </script>
 </body>
