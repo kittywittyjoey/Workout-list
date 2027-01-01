@@ -901,7 +901,7 @@
       }
 
       document.getElementById('satMetaText').textContent =
-        `${tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today'} · 3–5g/d maintenance or ~20g/d loading`;
+        `${tookToday ? `${todayEntry.grams}g logged today` : 'Not logged today'} · `;
       document.getElementById('creatineYesBtn').textContent = tookToday ? `Update (${doseInput.value}g)` : '+ Log Dose Today';
       document.getElementById('creatineYesBtn').classList.toggle('active-yes', tookToday);
       document.getElementById('creatineNoBtn').classList.toggle('active-no', !tookToday);
